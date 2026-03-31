@@ -141,7 +141,7 @@ The standalone CLI reads `sessionAuth` from the active environment config, then 
 
 ## Petstore Example
 
-The Petstore example API (`examples/petstore-api/server.ts`) demonstrates session auth with CSRF protection end-to-end.
+The [Petstore example API](https://github.com/Premo-Cloud/apijack-petstore-example) demonstrates session auth with CSRF protection end-to-end.
 
 ### How the Petstore server works
 

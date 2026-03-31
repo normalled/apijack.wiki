@@ -14,10 +14,12 @@ curl -fsSL https://bun.sh/install | bash
 
 ## Running the App
 
-Clone the apijack repo (or navigate to it if you already have it), then start the server:
+Clone the [Petstore example repo](https://github.com/Premo-Cloud/apijack-petstore-example) and start the server:
 
 ```bash
-cd examples/petstore-api && bun run start
+git clone https://github.com/Premo-Cloud/apijack-petstore-example.git
+cd apijack-petstore-example
+bun run start
 ```
 
 The server runs on port **3459**.

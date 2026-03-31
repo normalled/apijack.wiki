@@ -19,8 +19,8 @@ npm install -g @apijack/core
 See [Petstore Example App](Petstore-Example-App) for full details. Quick start:
 
 ```bash
-git clone https://github.com/Premo-Cloud/apijack.git
-cd apijack/examples/petstore-api
+git clone https://github.com/Premo-Cloud/apijack-petstore-example.git
+cd apijack-petstore-example
 bun run start
 ```
 
