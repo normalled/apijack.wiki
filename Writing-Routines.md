@@ -2,7 +2,7 @@
 
 ## Overview
 
-Routines are YAML-based workflow definitions that chain CLI commands with variables, conditions, loops, assertions, and sub-routines. They live in `~/.<cli>/routines/` (or `./routines/` in project mode).
+Routines are YAML-based workflow definitions that chain CLI commands with variables, conditions, loops, assertions, and sub-routines. They live in `~/.<cli>/routines/` (or `.apijack/routines/` in [project mode](Project-Mode)).
 
 Use routines to automate repetitive API workflows, set up test data, run integration tests, and build complex multi-step operations from simple CLI commands.
 

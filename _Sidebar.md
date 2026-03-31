@@ -22,4 +22,4 @@
 - [Routine YAML Schema](Routine-YAML-Schema)
 - [OpenAPI Compatibility](OpenAPI-Compatibility)
 - [Authentication Configuration](Authentication-Configuration)
-- [Recommended Settings](Recommended-Settings)
+- [Recommended Gitignore](Recommended-Gitignore)

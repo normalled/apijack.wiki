@@ -1,10 +1,8 @@
-# Recommended Settings
-
-## `.gitignore`
+# Recommended Gitignore
 
 When using [project mode](Project-Mode), some files in `.apijack/` should be committed (routines, extensions) and some should not (credentials, sessions, generated code).
 
-### Recommended patterns
+## Recommended patterns
 
 ```gitignore
 # Credentials and sessions — never commit
@@ -18,7 +16,7 @@ When using [project mode](Project-Mode), some files in `.apijack/` should be com
 .apijack/**/*.local*
 ```
 
-### What to commit
+## What to commit
 
 | Path | Commit? | Why |
 |------|---------|-----|
@@ -32,7 +30,7 @@ When using [project mode](Project-Mode), some files in `.apijack/` should be com
 | `.apijack/generated/` | **No** | Regenerated from the API spec |
 | `.apijack/**/*.local*` | **No** | Developer-specific overrides |
 
-### Minimal gitignore
+## Minimal gitignore
 
 If you prefer a simpler approach, ignore just the sensitive files:
 
@@ -41,7 +39,7 @@ If you prefer a simpler approach, ignore just the sensitive files:
 .apijack/session.json
 ```
 
-### Full lockdown
+## Full lockdown
 
 If you don't want any `.apijack/` files committed (e.g., single-developer project where routines are personal):
 
@@ -49,20 +47,3 @@ If you don't want any `.apijack/` files committed (e.g., single-developer projec
 .apijack/
 ```
 
-## Editor Config
-
-### VS Code
-
-Exclude generated files from search results by adding to `.vscode/settings.json`:
-
-```json
-{
-  "search.exclude": {
-    ".apijack/generated/**": true
-  }
-}
-```
-
-### JetBrains
-
-Mark `.apijack/generated` as excluded in Project Structure settings, or add to `.idea/misc.xml`.
