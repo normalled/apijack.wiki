@@ -2,7 +2,7 @@
 
 apijack has a pluggable authentication system. When you call `createCli`, you pass an `auth` option that determines how credentials are gathered during `setup` and how requests are authenticated on every subsequent CLI run.
 
-Three built-in strategies cover the most common API auth patterns. For anything else you can implement the `AuthStrategy` interface directly.
+Three built-in strategies cover the most common API auth patterns. For APIs that require session cookies or CSRF tokens, see [Session Auth](Session-Auth). For anything else you can implement the `AuthStrategy` interface directly.
 
 ---
 
