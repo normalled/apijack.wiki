@@ -404,24 +404,28 @@ This works on loop blocks too. If one iteration fails, the loop continues with t
 
 ## Sub-routines
 
-Call another routine inline with the `routine:` field. The sub-routine must exist in the routines directory:
+Call another routine from within a routine using `command: routine run`:
 
 ```yaml
 - name: setup
-  routine: create-test-data
+  command: routine run
+  args-positional:
+    - create-test-data
 ```
 
-This dispatches `routine run create-test-data` internally. The sub-routine runs with its own variable defaults, but you can pass overrides through `args`:
+The sub-routine runs with its own variable defaults. Pass overrides with `--set-` prefixed args:
 
 ```yaml
 - name: setup
-  routine: create-test-data
+  command: routine run
+  args-positional:
+    - create-test-data
   args:
     --set-owner_name: "Custom Owner"
     --set-pet_count: "5"
 ```
 
-Sub-routine args use the `--set-` prefix to pass variable overrides (mirroring the CLI's `--set key=value` syntax).
+The `--set-` prefix maps to `--set key=value` overrides on the sub-routine's variables.
 
 ## Built-in Variables
 
