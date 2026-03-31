@@ -132,11 +132,13 @@ Any IP address matching a declared CIDR will allow plaintext storage, the same a
 
 ## Config file format
 
-Environments are stored at `~/.<cliName>/config.json`. For a CLI named `apijack`:
+In **global mode** (default), environments are stored at `~/.<cliName>/config.json`:
 
 ```
 ~/.apijack/config.json
 ```
+
+In **[project mode](Project-Mode)** (when `.apijack.json` exists in the project root), the config is stored locally at `.apijack/config.json` within the project directory. Add `.apijack/` to `.gitignore` to avoid committing credentials.
 
 Example with multiple environments:
 
