@@ -128,7 +128,7 @@ $ apijack pets get 6
 
 ## 6. Your first routine
 
-Routines are YAML files that chain commands together with variables, assertions, and cleanup steps. Save this file to `~/.apijack/routines/hello-petstore.yaml`:
+Routines are YAML files that chain commands together with variables, assertions, and cleanup steps. Save this to `routines/hello-petstore.yaml` in your project directory:
 
 ```yaml
 name: hello-petstore
