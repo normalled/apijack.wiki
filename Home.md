@@ -34,6 +34,7 @@ npm install -g @apijack/core
 
 - [Building a CLI](Building-a-CLI)
 - [Authentication Strategies](Authentication-Strategies)
+- [Session Auth](Session-Auth)
 - [Project Mode](Project-Mode)
 - [MCP Server Integration](MCP-Server-Integration)
 - [Code Generation Internals](Code-Generation-Internals)
