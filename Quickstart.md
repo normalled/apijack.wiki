@@ -148,9 +148,7 @@ steps:
     command: pets get
     args:
       --id: "$new_pet.id"
-    assert:
-      - path: "$.name"
-        equals: "$pet_name"
+    assert: "$verify.name == $pet_name"
 
   - name: cleanup
     command: pets delete

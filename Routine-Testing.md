@@ -158,15 +158,17 @@ A spec file is a full routine definition. The key difference is intent: where a 
 The `onStep` output from `routine test` annotates steps that have assertions:
 
 ```
-[1/7] create-owner
-[2/7] create-pet
-[3/7] verify-created (assert)
-[4/7] adopt
-[5/7] verify-adopted (assert)
-[6/7] cleanup-pet
-[7/7] cleanup-owner
+[1/9] create-owner
+[2/9] create-pet
+[3/9] verify-name (assert)
+[4/9] verify-status (assert)
+[5/9] adopt
+[6/9] verify-adopted (assert)
+[7/9] verify-adopted-owner (assert)
+[8/9] cleanup-pet
+[9/9] cleanup-owner
 
-PASSED: 7 steps run, 0 skipped
+PASSED: 9 steps run, 0 skipped
 ```
 
 If an assertion fails, the run reports `FAILED` with the number of failed steps and exits with a non-zero status code.
@@ -202,15 +204,17 @@ steps:
       --age: "2"
     output: pet
 
-  - name: verify-created
+  - name: verify-name
     command: pets get
     args:
       --id: "$pet.id"
-    assert:
-      - path: "$.name"
-        equals: "Test Pet"
-      - path: "$.status"
-        equals: "available"
+    assert: "$verify-name.name == Test Pet"
+
+  - name: verify-status
+    command: pets get
+    args:
+      --id: "$pet.id"
+    assert: "$verify-status.status == available"
 
   - name: adopt
     command: pets adopt-pet
@@ -222,11 +226,13 @@ steps:
     command: pets get
     args:
       --id: "$pet.id"
-    assert:
-      - path: "$.status"
-        equals: "adopted"
-      - path: "$.ownerId"
-        equals: "$owner.id"
+    assert: "$verify-adopted.status == adopted"
+
+  - name: verify-adopted-owner
+    command: pets get
+    args:
+      --id: "$pet.id"
+    assert: "$verify-adopted-owner.ownerId == $owner.id"
 
   - name: cleanup-pet
     command: pets delete
@@ -245,7 +251,7 @@ Run it:
 apijack routine test pet-lifecycle
 ```
 
-The `verify-created` and `verify-adopted` steps each assert multiple fields using JSONPath expressions. If any assertion fails — for example, if the status is not `"available"` after creation — the test reports the failure and exits with a non-zero status code, stopping further steps.
+Each verify step asserts a single condition. If any assertion fails — for example, if the status is not `"available"` after creation — the test reports the failure and exits with a non-zero status code, stopping further steps.
 
 To run the test against a different variable (for example, a different pet name) without modifying the spec file:
 
