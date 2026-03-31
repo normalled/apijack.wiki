@@ -30,7 +30,7 @@ The server runs on port **3459** with credentials `admin` / `password`.
 
 Run `apijack setup` and follow the prompts:
 
-```
+```shell
 $ apijack setup
 
 Environment name: petstore
@@ -51,7 +51,7 @@ apijack fetches the OpenAPI spec, generates typed commands, and saves everything
 
 List all pets:
 
-```
+```shell
 $ apijack pets list
 [
   { "id": 1, "name": "Buddy",    "species": "dog",    "age": 3, "status": "adopted",    "ownerId": 1 },
@@ -64,7 +64,7 @@ $ apijack pets list
 
 List all owners:
 
-```
+```shell
 $ apijack owners list
 [
   { "id": 1, "name": "Alice Johnson", "email": "alice@example.com" },
@@ -74,7 +74,7 @@ $ apijack owners list
 
 Filter by species:
 
-```
+```shell
 $ apijack pets list --species cat
 [
   { "id": 2, "name": "Whiskers", "species": "cat", "age": 2, "status": "available", "ownerId": null },
@@ -84,7 +84,7 @@ $ apijack pets list --species cat
 
 Get a single pet by ID:
 
-```
+```shell
 $ apijack pets get 1
 {
   "id": 1,
@@ -100,7 +100,7 @@ $ apijack pets get 1
 
 Create a new pet:
 
-```
+```shell
 $ apijack pets create-pet --name "Charlie" --species bird --age 2
 {
   "id": 6,
@@ -114,7 +114,7 @@ $ apijack pets create-pet --name "Charlie" --species bird --age 2
 
 Verify it was saved:
 
-```
+```shell
 $ apijack pets get 6
 {
   "id": 6,
@@ -158,7 +158,7 @@ steps:
 
 Run it:
 
-```
+```shell
 $ apijack routine run hello-petstore
 
 [create] POST /pets
