@@ -7,7 +7,7 @@ By default, apijack stores all configuration globally at `~/.<cliName>/`. Projec
 |  | Global Mode | Project Mode |
 |--|-------------|--------------|
 | Config | `~/.<cliName>/config.json` | `.apijack/config.json` |
-| Routines | `~/.<cliName>/routines/` | `./routines/` (also loads global) |
+| Routines | `~/.<cliName>/routines/` | `.apijack/routines/` |
 | Generated files | `~/.<cliName>/generated/` | configurable via `generatedDir` |
 | Activated by | default | `.apijack.json` in project root |
 
@@ -68,17 +68,17 @@ The `.apijack/` directory is also where extension files live (see below). Commit
 
 ## Project-Local Routines
 
-Place routine YAML files in a `routines/` directory at your project root. apijack loads these alongside any global routines from `~/.<cliName>/routines/`, so you can mix project-specific and personal routines freely.
+Place routine YAML files in `.apijack/routines/`. See [Writing Routines](Writing-Routines) for the full routine format.
 
 ```
 my-project/
   .apijack.json
-  routines/
-    deploy.yaml
-    seed-database.yaml
+  .apijack/
+    config.json
+    routines/
+      deploy.yaml
+      seed-database.yaml
 ```
-
-Routines in `routines/` are committed to git and shared with everyone on the team. See [Writing Routines](Writing-Routines) for the full routine format.
 
 ## Extension Points
 
@@ -153,9 +153,9 @@ Files in any extension directory that fail to import are silently skipped.
 
 ## When to Use Project Mode
 
-**Team projects** — Commit routines in `routines/` so everyone on the team has access to the same automation workflows without manual setup.
+**Team projects** — Commit `.apijack/routines/` so everyone on the team has access to the same automation workflows without manual setup.
 
-**CI/CD pipelines** — Check in `.apijack.json` and `routines/` so your pipeline can run `<cli> routine run deploy` with no additional configuration.
+**CI/CD pipelines** — Check in `.apijack.json` and `.apijack/routines/` so your pipeline can run `<cli> routine run deploy` with no additional configuration.
 
 **Project-specific commands** — Use `.apijack/commands/` to add commands that only make sense in this project's context without modifying the shared CLI package.
 
