@@ -7,9 +7,21 @@ apijack is a framework for generating full-featured CLIs from OpenAPI specs. It 
 - **CLI users** — people using a generated CLI to interact with APIs, write routines, and automate workflows
 - **Developers** — people building their own CLIs with the apijack framework, configuring auth strategies, and extending with custom commands
 
-## Getting Started
+## Start here
 
-See the [Quickstart](Quickstart) guide or walk through the [Petstore Example App](Petstore-Example-App).
+Pick the path that matches what you're doing:
+
+**I want to use a CLI** that someone built with apijack
+→ [Quickstart](Quickstart) → [Managing Environments](Managing-Environments) → [Writing Routines](Writing-Routines)
+
+**I want to build a CLI** for my own API
+→ [Building a CLI](Building-a-CLI) → [Authentication Strategies](Authentication-Strategies) → [Project Mode](Project-Mode)
+
+**I want to author routines** and need detail on a specific feature
+→ jump straight to [Variables](Routine-Variables), [Output Capture](Routine-Output), [Conditions & Assertions](Routine-Conditions-Assertions), [Loops](Routine-Loops), [Error Handling](Routine-Error-Handling), or [Sub-Routines](Routine-Sub-Routines)
+
+**I want to see an end-to-end example**
+→ [Petstore Example App](Petstore-Example-App)
 
 ## Install
 
@@ -23,14 +35,23 @@ or
 npm install -g @apijack/core
 ```
 
-## User Guides
+## Using a CLI
 
 - [Managing Environments](Managing-Environments)
-- [Writing Routines](Writing-Routines)
 - [Command Discovery](Command-Discovery)
+
+## Authoring routines
+
+- [Writing Routines](Writing-Routines) — overview and full example
+- [Variables](Routine-Variables) — `$var`, `$_env`, `$_find`, `$_random_*`
+- [Output Capture](Routine-Output) — chaining steps via `$alias.field`
+- [Conditions & Assertions](Routine-Conditions-Assertions) — branching and validation
+- [Loops](Routine-Loops) — `forEach`, `range`, with six worked examples
+- [Error Handling](Routine-Error-Handling) — `continueOnError` patterns
+- [Sub-Routines & Meta-Commands](Routine-Sub-Routines) — composition, `wait-until`, `session refresh`
 - [Routine Testing](Routine-Testing)
 
-## Developer Guides
+## Building a CLI
 
 - [Building a CLI](Building-a-CLI)
 - [Authentication Strategies](Authentication-Strategies)
@@ -45,3 +66,4 @@ npm install -g @apijack/core
 - [Routine YAML Schema](Routine-YAML-Schema)
 - [OpenAPI Compatibility](OpenAPI-Compatibility)
 - [Authentication Configuration](Authentication-Configuration)
+- [Recommended Gitignore](Recommended-Gitignore)

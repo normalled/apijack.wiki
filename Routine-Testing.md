@@ -259,4 +259,4 @@ To run the test against a different variable (for example, a different pet name)
 apijack routine test pet-lifecycle --set pet_name="Luna"
 ```
 
-See [Writing Routines](Writing-Routines) for the full list of assertion operators and other step fields.
+See [Routine Conditions & Assertions](Routine-Conditions-Assertions) for the full list of assertion operators and other step fields.

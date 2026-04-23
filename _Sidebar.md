@@ -3,13 +3,21 @@
 - [Quickstart](Quickstart)
 - [Petstore Example App](Petstore-Example-App)
 
-**User Guides**
+**Using a CLI**
 - [Managing Environments](Managing-Environments)
-- [Writing Routines](Writing-Routines)
 - [Command Discovery](Command-Discovery)
+
+**Authoring Routines**
+- [Writing Routines](Writing-Routines)
+- [Variables](Routine-Variables)
+- [Output Capture](Routine-Output)
+- [Conditions & Assertions](Routine-Conditions-Assertions)
+- [Loops](Routine-Loops)
+- [Error Handling](Routine-Error-Handling)
+- [Sub-Routines & Meta-Commands](Routine-Sub-Routines)
 - [Routine Testing](Routine-Testing)
 
-**Developer Guides**
+**Building a CLI**
 - [Building a CLI](Building-a-CLI)
 - [Authentication Strategies](Authentication-Strategies)
 - [Session Auth](Session-Auth)

@@ -110,8 +110,8 @@ new BasicAuthStrategy()
 // Bearer token — prompts for a token during setup
 new BearerTokenStrategy()
 
-// API key in a custom header
-new ApiKeyStrategy({ header: "X-API-Key" })
+// API key in a custom header — constructor takes (headerName, apiKey)
+new ApiKeyStrategy("X-API-Key", process.env.API_KEY ?? "")
 ```
 
 For session-based or OAuth flows, implement the `AuthStrategy` interface:

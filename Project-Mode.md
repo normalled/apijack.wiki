@@ -126,6 +126,66 @@ const registrar: CommandRegistrar = (program, ctx) => {
 export default registrar;
 ```
 
+#### Opt-in auth resolution
+
+By default, `ctx.session` is lazily resolved — it stays `null` until a generated API command triggers resolution. Custom commands that read `ctx.session` directly need to opt in so the framework resolves the session before the action runs.
+
+```ts
+// .apijack/commands/whoami.ts
+import type { CommandRegistrar, AuthedCliContext } from "@apijack/core";
+
+export const name = "whoami";
+export const requiresAuth = true;
+
+const registrar: CommandRegistrar<true> = (program, ctx: AuthedCliContext) => {
+  program.command("whoami").action(() => {
+    // ctx.session is guaranteed non-null here
+    console.log(ctx.session.headers);
+  });
+};
+
+export default registrar;
+```
+
+The `CommandRegistrar<true>` generic narrows `ctx` to `AuthedCliContext` (non-null `session`). Runtime enforcement is independent of the type annotation — setting `export const requiresAuth = true` resolves the session regardless of how the registrar is typed.
+
+Preview modes (`--dry-run`, `-o curl`, `-o routine-step`, `--help`) skip the auth hook so command discovery stays offline. `-o curl-with-creds` still resolves, since the output includes credentials.
+
+#### Project-wide default via `.apijack/settings.json`
+
+To flip the default for every custom command and dispatcher in the project, create `.apijack/settings.json`:
+
+```json
+{
+  "customCommands": {
+    "defaults": {
+      "requiresAuth": true
+    }
+  }
+}
+```
+
+A module-level `export const requiresAuth = false` still wins over this default.
+
+#### Persisting session mutations — `ctx.saveSession()`
+
+If a custom command mutates `ctx.session` (e.g. after rotating a token), call `ctx.saveSession()` to write the new value to disk. Setting `ctx.session = null` and calling `ctx.saveSession()` deletes the on-disk session file — useful for logout flows.
+
+```ts
+// .apijack/commands/logout.ts
+export const name = "logout";
+export const requiresAuth = true;
+
+export default (program, ctx) => {
+  program.command("logout").action(async () => {
+    ctx.session = null;
+    await ctx.saveSession();
+  });
+};
+```
+
+`ctx.resolveSession()` is also available for on-demand resolution from code paths that didn't set `requiresAuth`.
+
 ### Custom Dispatchers — `.apijack/dispatchers/*.ts`
 
 Each `.ts` file in `.apijack/dispatchers/` can export a `DispatcherHandler` as its default export. Dispatchers intercept command execution by name, letting you override or wrap the default behavior for specific operations.
@@ -148,6 +208,44 @@ const handler: DispatcherHandler = async (args, positionalArgs, ctx) => {
 
 export default handler;
 ```
+
+Dispatchers use the same `requiresAuth` opt-in as custom commands. Set `export const requiresAuth = true` (or rely on `.apijack/settings.json`) to have the framework resolve `ctx.session` before the handler runs, and type the handler as `DispatcherHandler<true>` to narrow `ctx` to `AuthedCliContext`.
+
+### Custom Resolvers — `.apijack/resolvers/*.ts`
+
+Each `.ts` file in `.apijack/resolvers/` can export a `CustomResolver` as its default export. Custom resolvers extend the set of `$_*(...)` functions available inside [routines](Routine-Variables#resolver-functions) — useful when you need a project-specific data source (a secrets vault, an internal service, a computed test fixture) that the built-in resolvers don't cover.
+
+The resolver is keyed by the filename (without `.ts`) unless the module exports a `name`. **The name must start with an underscore** — routine references always use `$_name` syntax.
+
+```ts
+// .apijack/resolvers/_vault.ts
+import type { CustomResolver } from "@apijack/core";
+
+export const name = "_vault";
+
+const vault: CustomResolver = async (argsStr, helpers) => {
+  // argsStr is the raw "(...)" contents. Use helpers.resolve to interpolate
+  // any $ references the caller passed in.
+  const key = helpers?.resolve(argsStr ?? "") ?? "";
+  return await fetchSecret(key);
+};
+
+export default vault;
+```
+
+Used from a routine:
+
+```yaml
+variables:
+  api_token: "$_vault(petstore/prod/api-token)"
+```
+
+The helper receives:
+
+- `argsStr` — the raw string between `(` and `)` in the call (may be empty)
+- `helpers.resolve(value)` — a function that resolves `$`-references the caller may have passed in, using the current step's variable scope
+
+Names that collide with a built-in resolver (`_env`, `_find`, `_contains`, `_uuid`, `_random_*`, etc.) are rejected at load time with a warning. Files that fail to import are silently skipped — same as the other extension directories.
 
 Files in any extension directory that fail to import are silently skipped.
 
