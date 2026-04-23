@@ -245,7 +245,7 @@ The helper receives:
 - `argsStr` — the raw string between `(` and `)` in the call (may be empty)
 - `helpers.resolve(value)` — a function that resolves `$`-references the caller may have passed in, using the current step's variable scope
 
-Names that collide with a built-in resolver (`_env`, `_find`, `_contains`, `_uuid`, `_random_*`, etc.) are rejected at load time with a warning. Files that fail to import are silently skipped — same as the other extension directories.
+Names that collide with a registered built-in resolver are rejected at load time with a warning. Files that fail to import are silently skipped — same as the other extension directories.
 
 Files in any extension directory that fail to import are silently skipped.
 

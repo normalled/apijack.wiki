@@ -53,7 +53,7 @@ steps: [...]
 
 With the call above, the sub-routine runs with `owner_name="Custom Owner"` and `pet_count="5"`.
 
-**Sub-routine output.** The `output:` of a `routine run` step captures the result of the sub-routine's final step — useful if you want to chain sub-routine results into the parent:
+**Sub-routine output.** Setting `output:` on a `routine run` step captures the sub-routine's execution summary — a record with `success`, `stepsRun`, `stepsSkipped`, `stepsFailed` — not the data returned by the sub-routine's individual steps. Use `$provisioned.success` to branch on whether the sub-routine completed cleanly; if you need to thread resource IDs between parent and sub-routine, pass them in explicitly via `--set-` and have the sub-routine act on them.
 
 ```yaml
 - name: provision
@@ -63,9 +63,8 @@ With the call above, the sub-routine runs with `owner_name="Custom Owner"` and `
   output: provisioned
 
 - name: verify
-  command: owners get
-  args-positional:
-    - "$provisioned.id"
+  command: owners list
+  condition: "$provisioned.success"
 ```
 
 ---

@@ -56,15 +56,14 @@ If the reference doesn't resolve to an array, the loop is skipped with a warning
 
 `range: [1, 5]` produces `1, 2, 3, 4, 5` — five iterations.
 
-Both bounds can reference variables:
+`range` bounds must be literal numbers — they are not resolved as expressions. If you need a dynamic count, use `forEach` over a variable-backed array instead:
 
 ```yaml
 variables:
-  start: 1
-  count: 10
+  ids: [1, 2, 3, 4, 5]
 steps:
   - name: batch
-    range: ["$start", "$count"]
+    forEach: "$ids"
     as: "i"
     steps: [...]
 ```
@@ -183,7 +182,7 @@ steps:
 
 ### 2. Nested forEach: for each owner, for each pet
 
-Loops compose. The outer loop's variable stays in scope inside inner loops, so you can reference both.
+Loops compose. The inner loop's `as:` name replaces the outer loop's in scope — so if you need outer-item data inside an inner loop, capture it in a step output first and reference the output.
 
 ```yaml
 name: audit-all-pets
@@ -211,8 +210,10 @@ steps:
             command: pets get
             args-positional:
               - "$pet.id"
-            assert: "$verify.ownerId == $owner.id"
+            assert: "$verify.ownerId == $owner_detail.id"
 ```
+
+Inside `for-pet`, `$owner_detail` stays resolvable because it's a step output (shared across iterations), while `$owner` would not — the inner `forEachItem` shadowed it.
 
 ### 3. forEach with a per-iteration conditional skip
 
@@ -241,7 +242,7 @@ steps:
         condition: "$pet.status == available"
 ```
 
-Steps whose `condition:` evaluates to false print a "skipped" line and leave the loop intact.
+Steps whose `condition:` evaluates to false are counted as skipped (not failed) and leave the loop intact.
 
 ### 4. Pagination: range over pages, forEach over items
 
@@ -252,10 +253,9 @@ name: walk-all-pages
 description: Visit every pet across 5 pages of results
 variables:
   page_size: 20
-  last_page: 5
 steps:
   - name: each-page
-    range: [1, "$last_page"]
+    range: [1, 5]
     as: "page"
     steps:
       - name: fetch-page
@@ -275,7 +275,7 @@ steps:
               - "$pet.id"
 ```
 
-The inner loop reuses the step alias `results` — each page's output overwrites the previous page's, which is what you want here.
+The inner loop reuses the step alias `results` — each page's output overwrites the previous page's, which is what you want here. `range` bounds must be literal numbers; to make the page count configurable, drive the outer loop from a `forEach` over a variable-backed list of page numbers instead.
 
 ### 5. range with randomised test data
 

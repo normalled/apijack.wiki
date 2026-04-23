@@ -116,7 +116,6 @@ description: Create owner and pets, adopt all pets, verify, then clean up
 variables:
   owner_name: "Test Owner"
   owner_email: "test-$_timestamp@example.com"
-  pet_count: 3
 
 steps:
   # Create an owner
@@ -129,7 +128,7 @@ steps:
 
   # Create pets using a range loop with distinct random species
   - name: create-pets
-    range: [1, "$pet_count"]
+    range: [1, 3]
     as: "i"
     steps:
       - name: create-pet
@@ -203,7 +202,7 @@ petstore routine run full-lifecycle
 Override variables:
 
 ```bash
-petstore routine run full-lifecycle --set owner_name="QA Owner" --set pet_count=5
+petstore routine run full-lifecycle --set owner_name="QA Owner"
 ```
 
 Preview without executing:

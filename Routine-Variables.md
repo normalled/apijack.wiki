@@ -63,7 +63,7 @@ petstore routine run find-pets-by-species \
 2. `variables:` block defaults
 3. `--set key=value` CLI overrides
 
-Only variables declared in `variables:` can be overridden. Unknown keys are rejected — a typo in `--set` becomes a loud error, not silent no-op.
+Keys passed via `--set` are merged into the variable scope as-is — they are **not** validated against the `variables:` block, so a typo becomes a silently-unused key rather than an error. Double-check spelling.
 
 ## Built-in variables
 
@@ -119,7 +119,7 @@ steps:
       --token: "$api_token"
 ```
 
-A `.env` file at the project root is auto-loaded when the CLI starts, so local development works out of the box without exporting vars into your shell.
+The env var must be set in the process environment before the CLI runs — either exported in your shell, passed inline (`PETSTORE_API_TOKEN=... petstore routine run ...`), or sourced by a wrapper script.
 
 ### `$_find($array, field, value)`
 
