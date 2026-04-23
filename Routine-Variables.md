@@ -119,7 +119,7 @@ steps:
       --token: "$api_token"
 ```
 
-The env var must be set in the process environment before the CLI runs — either exported in your shell, passed inline (`PETSTORE_API_TOKEN=... petstore routine run ...`), or sourced by a wrapper script.
+In [project mode](Project-Mode), a `.env` file at the project root (next to `.apijack.json`) is auto-loaded at startup — local development works out of the box without exporting vars into your shell. Variables already set in the process environment take precedence over `.env` entries. In pure global mode, export the var yourself or pass it inline (`PETSTORE_API_TOKEN=... petstore routine run ...`).
 
 ### `$_find($array, field, value)`
 
