@@ -104,11 +104,13 @@ apijack ships three built-in strategies:
 ```typescript
 import { BasicAuthStrategy, BearerTokenStrategy, ApiKeyStrategy } from "@apijack/core";
 
-// HTTP Basic auth — prompts for username and password during setup
+// HTTP Basic auth — pairs with the built-in `setup` flow, which prompts for
+// username and password and persists them in the env config
 new BasicAuthStrategy()
 
-// Bearer token — prompts for a token during setup
-new BearerTokenStrategy()
+// Bearer token — constructor takes a getToken callback; the setup flow stores
+// the token under `password`, so reading `config.password` is the common shape
+new BearerTokenStrategy(async config => config.password)
 
 // API key in a custom header — constructor takes (headerName, apiKey)
 new ApiKeyStrategy("X-API-Key", process.env.API_KEY ?? "")

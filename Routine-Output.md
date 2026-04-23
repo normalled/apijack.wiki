@@ -123,7 +123,7 @@ Inside a `forEach` or `range` block, outputs of steps within the block are scope
       assert: "$detail.ownerId == $pet.ownerId"   # same-iteration reference — works
 ```
 
-Outputs set **inside** a loop are not visible **outside** the loop — once the block ends, only the outer-scope aliases remain. If you need to accumulate results across iterations, capture them in the source array or use a wrapping step.
+Outputs set **inside** a loop persist after the loop finishes, but each iteration overwrites the previous one — so after the block, any loop-internal alias holds **only the last iteration's values**. Don't rely on it for per-iteration history; if you need to accumulate results across iterations, drive the work through the source array or use a wrapping step.
 
 ---
 

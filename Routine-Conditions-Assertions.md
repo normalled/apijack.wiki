@@ -9,7 +9,7 @@
 
 ## Expression syntax
 
-An expression compares a `$`-reference against another reference or a literal. Whitespace around the operator is required.
+An expression compares a `$`-reference against another reference or a literal.
 
 | Form | Meaning |
 |------|---------|
