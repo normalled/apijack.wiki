@@ -52,6 +52,18 @@ All options are defined by the `CliOptions` interface exported from `@apijack/co
 
 ### Optional fields
 
+**`programName?: string`**
+
+Display-only name used in `--help`, the setup banner, and `Run '<cli> setup'` hints. Defaults to `name`. Lets a downstream CLI delegating to the shared `apijack` binary brand its own user-facing output without altering on-disk paths or the env-var prefix.
+
+**`sessionAuth?: SessionAuthConfig`**
+
+Opt-in cookie / CSRF flow config. When present, `createCli()` automatically wraps the `auth` strategy in a `SessionAuthStrategy`. See [Session Auth](Session-Auth) for the full config shape, including `refreshOn` for stale-session recovery and `dropBaseHeaders` for stateful backends.
+
+**`customCommandDefaults?: { requiresAuth?: boolean }`**
+
+Default for project-extension commands and dispatchers in `.apijack/commands/` and `.apijack/dispatchers/`. When `requiresAuth: true`, every custom command/dispatcher resolves the session before its action runs unless the module explicitly opts out via `export const requiresAuth = false`. Equivalent to `{ "customCommands": { "defaults": { "requiresAuth": true } } }` in `.apijack/settings.json` — see [Project Mode](Project-Mode#opt-in-auth-resolution).
+
 **`outputModes?: string[]`**
 
 Custom output format names to expose as CLI flags. When `table` is included, a `--table` flag is registered. When `quiet` is included, a `--quiet` flag is registered. Defaults to `['json', 'table', 'quiet']`.

@@ -37,7 +37,9 @@ All fields in `.apijack.json` are optional:
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `name` | `string` | Name of the CLI / project |
+| `name` | `string` | Name of the CLI / project. When the shared `apijack` binary runs in project mode, this overrides the `programName` shown in `--help` and setup hints. |
+| `description` | `string` | Description shown in `--help` output when running the shared `apijack` binary in project mode. Falls back to the framework default if omitted. |
+| `version` | `string` | Version shown in `--version` output when running the shared `apijack` binary in project mode. Falls back to the installed `@apijack/core` version if omitted. |
 | `specUrl` | `string` | URL to the OpenAPI spec used by `generate` |
 | `generatedDir` | `string` | Path where generated files are written (default: `~/.<cliName>/generated/`) |
 | `auth` | `string` | Auth strategy identifier (used to select from registered strategies) |
@@ -48,6 +50,8 @@ Example with all fields:
 ```json
 {
   "name": "my-api",
+  "description": "My API CLI",
+  "version": "1.0.0",
   "specUrl": "https://api.example.com/v3/api-docs",
   "generatedDir": "src/generated",
   "auth": "bearer",

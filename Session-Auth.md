@@ -42,6 +42,7 @@ interface SessionAuthConfig {
     applyTo?: string[];  // HTTP methods to apply this header
   }>;
   refreshOn?: number[];  // Status codes that trigger session refresh, e.g., [401]
+  dropBaseHeaders?: boolean; // Drop base-strategy headers after handshake (e.g., for Spring Security + 2FA)
 }
 ```
 
@@ -61,6 +62,8 @@ interface SessionAuthConfig {
 - `applyTo` -- (optional) HTTP methods this header applies to; if omitted, the header is sent on all requests where cookies are also sent
 
 **`refreshOn`** -- An array of HTTP status codes. When the API client receives one of these status codes, it automatically refreshes the session (re-authenticating with the base strategy and hitting the session endpoint again), then retries the request.
+
+**`dropBaseHeaders`** -- When `true`, drops the base strategy's headers (e.g., `Authorization: Basic …` from `BasicAuthStrategy`) from the resolved session after the `/session` handshake completes. The base headers are still sent to the session endpoint itself; only post-handshake API calls carry just cookies + any `headerMirror` headers. Defaults to `false`. See [Dropping base-strategy headers post-handshake](#dropping-base-strategy-headers-post-handshake) below for when this is required.
 
 ---
 
@@ -260,6 +263,52 @@ Result after merge:
 ```
 
 Only `session.endpoint` changed; everything else was preserved from the author's defaults.
+
+---
+
+## Dropping base-strategy headers post-handshake
+
+*Added in v1.13.0*
+
+By default, `SessionAuthStrategy` mirrors the wrapped base strategy's headers (e.g., `Authorization: Basic …` from `BasicAuthStrategy`) onto every post-handshake API request alongside the session cookies. For most APIs this is harmless — the cookie-based auth is what the server checks, and the extra header is ignored.
+
+For some stateful backends — Spring Security with 2FA, for instance — re-presenting the base credentials on every call re-triggers the auth filter and either re-prompts, returns 401, or invalidates the active session. Set `dropBaseHeaders: true` to strip the base strategy's headers after the handshake:
+
+```typescript
+import { createCli, BasicAuthStrategy } from "@apijack/core";
+
+const cli = createCli({
+  name: "myapi",
+  description: "My API CLI",
+  version: "1.0.0",
+  specPath: "/v3/api-docs",
+  auth: new BasicAuthStrategy(),
+  sessionAuth: {
+    session: { endpoint: "/session" },
+    cookies: { extract: ["SESSION"], applyTo: ["POST", "PUT", "DELETE"] },
+    dropBaseHeaders: true,
+  },
+});
+```
+
+Or in `~/.apijack/config.json` for the standalone CLI:
+
+```json
+{
+  "sessionAuth": {
+    "session": { "endpoint": "/session" },
+    "cookies": { "extract": ["SESSION"], "applyTo": ["POST", "PUT", "DELETE"] },
+    "dropBaseHeaders": true
+  }
+}
+```
+
+Behavior:
+
+- Base headers are still sent to the `/session` endpoint itself — the handshake works as before.
+- Only post-handshake API calls carry just cookies + any `headerMirror` headers.
+- Drops *all* headers contributed by the base strategy, not just `Authorization`. If a custom base strategy contributes non-auth headers you need to keep, write a custom `AuthStrategy` instead of using this flag.
+- Default is `false`, which preserves backwards compatibility with existing configs.
 
 ---
 
