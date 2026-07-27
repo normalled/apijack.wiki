@@ -44,6 +44,7 @@ All fields in `.apijack.json` are optional:
 | `generatedDir` | `string` | Path where generated files are written (default: `~/.<cliName>/generated/`) |
 | `auth` | `string` | Auth strategy identifier (used to select from registered strategies) |
 | `allowedCidrs` | `string[]` | CIDR blocks permitted to call the API (for network-restricted environments) |
+| `defaultUrl` | `string` | URL pre-filled in the interactive setup prompts (default: `http://localhost:8080`). Prompt default only — it does not participate in the `<NAME>_URL` / saved-config resolution chain used for non-interactive runs. |
 
 Example with all fields:
 
@@ -55,7 +56,8 @@ Example with all fields:
   "specUrl": "https://api.example.com/v3/api-docs",
   "generatedDir": "src/generated",
   "auth": "bearer",
-  "allowedCidrs": ["10.0.0.0/8", "192.168.1.0/24"]
+  "allowedCidrs": ["10.0.0.0/8", "192.168.1.0/24"],
+  "defaultUrl": "http://localhost:7080"
 }
 ```
 

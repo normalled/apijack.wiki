@@ -109,6 +109,20 @@ IP ranges (in CIDR notation) treated as internal networks for credential storage
 
 Override the default config file location (`~/.{name}/config.json`). Useful for testing or for CLIs that need to store config in a non-standard location.
 
+**`defaultUrl?: string`**
+
+URL pre-filled in the interactive setup prompts — both `<cli> setup` and the first-run prompt shown when no environment is configured yet. Defaults to `http://localhost:8080`. Set it when the wrapped API listens somewhere else, so new users aren't handed a URL that can't connect:
+
+```typescript
+const cli = createCli({
+  name: "rrc",
+  // ...
+  defaultUrl: "http://localhost:7080",
+});
+```
+
+This is a prompt default only. It does not participate in the `RRC_URL` → saved-config resolution chain used for non-interactive runs, so a CLI with no configured environment still fails with the usual "Run `rrc setup`" message rather than silently attempting a request. Projects using the shared `apijack` binary can set the same value as `defaultUrl` in `.apijack.json` — see [Project Mode](Project-Mode).
+
 ## Auth strategies
 
 apijack ships three built-in strategies:
