@@ -104,22 +104,16 @@ await cli.run();
 
 ---
 
-## Auto-Detection from OpenAPI Spec
+## The OpenAPI Spec Does Not Configure Auth
 
-When you run `<cli> generate`, apijack reads the `components.securitySchemes` section of the OpenAPI spec and configures authentication automatically. You do not need to specify `auth` manually if the spec describes the security scheme.
+apijack does **not** read the `components.securitySchemes` section of the OpenAPI spec. `generate` uses the spec for types, client methods, and commands only; the auth strategy is always chosen explicitly (see [OpenAPI Compatibility](OpenAPI-Compatibility) for the full list of unsupported spec features).
 
-The detection logic in `src/auth-detector.ts` maps OpenAPI scheme types to strategies:
+How the strategy is chosen:
 
-| OpenAPI scheme | Detected strategy |
-|---|---|
-| `http` / `scheme: basic` | `BasicAuthStrategy` |
-| `http` / `scheme: bearer` | `BearerTokenStrategy` (uses `password` field as the token) |
-| `apiKey` / `in: header` | `ApiKeyStrategy` (header name taken from `scheme.name`) |
-| `oauth2` | `BearerTokenStrategy` (uses `password` field as the token) |
+- **`createCli()`** — the required `auth` option is the strategy (see [Building a CLI](Building-a-CLI)).
+- **Shared `apijack` binary** — resolved in order: a default export from `.apijack/auth.ts` (see [Project Mode](Project-Mode#custom-auth--apijackauthts)), then an `authType` of `bearer` or `apiKey` in the active environment's `config.json` entry (`apiKey` also reads `authHeader`, default `X-API-Key`, and `apiKey` from the same entry; nothing writes `authType` for you — it is set by hand), then `BasicAuthStrategy`.
 
-When a spec declares multiple security schemes, auto-detection applies a priority order: `basic` > `bearer` > `apiKey`. The highest-priority detected scheme wins.
-
-If no recognizable security scheme is found the function returns `null` and apijack proceeds without authentication.
+A spec that declares `type: http, scheme: bearer` (or an OAuth2 flow, or nothing at all) has no effect on which strategy runs. If your API rejects Basic credentials, pick the matching strategy above rather than inspecting the spec's security section.
 
 ---
 
