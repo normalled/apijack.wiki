@@ -94,19 +94,39 @@ apijack loads three kinds of project-local extensions from the `.apijack/` direc
 
 Export an `AuthStrategy` as the default export to override the auth strategy passed to `createCli`. Useful when your project uses session-based auth, OAuth, or any mechanism not covered by the built-in strategies.
 
+An `AuthStrategy` implements `authenticate` and `restore` (and optionally `refresh`) — see [Authentication Strategies → Custom Strategies](Authentication-Strategies#custom-strategies) for the full interface and method responsibilities. A token-exchange shape looks like this:
+
 ```ts
 // .apijack/auth.ts
-import type { AuthStrategy } from "@apijack/core";
+import type { AuthStrategy, AuthSession, ResolvedAuth } from "@apijack/core";
 
 const myAuth: AuthStrategy = {
-  async getHeaders() {
-    const token = await fetchTokenFromVault();
-    return { Authorization: `Bearer ${token}` };
+  async authenticate(config: ResolvedAuth): Promise<AuthSession> {
+    const token = await fetchTokenFromVault(config);
+    return {
+      headers: { Authorization: `Bearer ${token}` },
+      expiresAt: Date.now() + 300_000,
+    };
+  },
+
+  async restore(cached: AuthSession): Promise<AuthSession | null> {
+    // Expiry is handled by apijack via expiresAt — return null only if the
+    // cached session is missing required data.
+    if (!cached.headers?.Authorization) return null;
+    return cached;
+  },
+
+  async refresh(_session: AuthSession, config: ResolvedAuth): Promise<AuthSession> {
+    // No separate refresh endpoint — just re-authenticate. (Omitting refresh
+    // entirely has the same effect.)
+    return myAuth.authenticate(config);
   },
 };
 
 export default myAuth;
 ```
+
+> **Note:** `.apijack/auth.ts` is imported at runtime and is not typechecked by apijack. An export that doesn't implement the interface still replaces the default strategy and fails at first use with a `TypeError` such as `strategy.authenticate is not a function` (or `strategy.restore is not a function` when a cached session exists) — run `tsc --noEmit` on the file (or keep the `: AuthStrategy` annotation and let your editor check it) to catch shape errors early. Conversely, if the file throws while being imported (syntax error, bad import path), the error is swallowed and apijack silently falls back to the default strategy.
 
 ### Custom Commands — `.apijack/commands/*.ts`
 
