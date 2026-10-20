@@ -54,7 +54,7 @@ The `EnvironmentConfig` interface uses an index signature (`[key: string]: unkno
 
 ## Environment Variable Naming
 
-Environment variables take priority over the config file. When all three variables are set, apijack uses them directly and does not read `config.json`.
+Environment variables take priority over the config file's active environment, but not over a leading `--config <name>` (see [CLI Command Reference](CLI-Command-Reference#global-option---config-name)). When all three variables are set, apijack uses them directly and does not read `config.json`.
 
 The prefix is derived from the CLI name by calling `.toUpperCase()` on it. Hyphens and other characters are preserved as-is after uppercasing.
 
@@ -77,7 +77,7 @@ Note: because hyphens are preserved verbatim, a CLI named `my-api` produces `MY-
 ### Priority
 
 ```
-Environment variables  →  config file active environment  →  null (unauthenticated)
+--config <name> / createCli({ environment })  →  environment variables  →  config file active environment  →  null (unauthenticated)
 ```
 
 If any of the three env vars is missing, apijack falls back to the config file entirely. There is no partial merge between env vars and config.
@@ -176,8 +176,11 @@ When a URL's IP address matches any entry in the CIDR list, the URL is classifie
 
 | Mode | Path |
 |------|------|
-| Global | `~/.<cliName>/session.json` |
-| Project mode | `.apijack/session.json` |
+| Global | `~/.<cliName>/sessions/<env>.json` |
+| Project mode | `.apijack/sessions/<env>.json` |
+| Custom `configPath` (own `bin/<cli>.ts`) | `<directory of configPath>/sessions/<env>.json` |
+
+Each environment in `config.json` has its own file; the name is percent-encoded (`my env` → `my%20env.json`). Credentials from `<CLI>_URL` / `_USER` / `_PASS` use a separate file. The file records the environment, `baseUrl` and username it was minted for, and a session recorded for a different `baseUrl` or username is ignored. Saving an environment's credentials (`setup`, `config import`, `config update-password`) clears its session; after editing `config.json` by hand, run `config clear-session`.
 
 The session file is written by `SessionManager` after every successful authentication or refresh.
 
@@ -201,11 +204,13 @@ The session file is written by `SessionManager` after every successful authentic
 | `expiresAt` | `number` (optional) | Unix millisecond timestamp; session is considered expired when `Date.now() > expiresAt` |
 | `data` | `Record<string, unknown>` (optional) | Arbitrary extra state stored by the auth strategy (e.g. refresh tokens, session IDs) |
 
+On disk, the session is wrapped with the environment it belongs to: `{ "env": "staging", "baseUrl": "https://…", "username": "…", "session": { …AuthSession… } }`.
+
 ### Session Lifecycle
 
 On each CLI run, `SessionManager.resolve()` executes the following logic:
 
-1. Load `session.json` from disk.
+1. Load the environment's session file from disk (ignored if it was recorded for a different `baseUrl` or username).
 2. If no cached session exists, call `strategy.authenticate(config)` and save the result.
 3. If a cached session exists and `expiresAt` is set and has passed:
    - If `strategy.refresh` is defined, call it and save the refreshed session.
@@ -216,4 +221,4 @@ On each CLI run, `SessionManager.resolve()` executes the following logic:
 
 ### Invalidating the Session
 
-The session can be invalidated (deleted) programmatically by calling `SessionManager.invalidate()`. This deletes `session.json`. The next CLI run will call `authenticate` from scratch.
+The session can be invalidated (deleted) programmatically by calling `SessionManager.invalidate()`. This deletes the environment's session file (`sessions/<env>.json`). From the CLI, `config clear-session [name] [--all]` does the same. The next CLI run will call `authenticate` from scratch.
