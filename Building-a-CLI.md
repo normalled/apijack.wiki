@@ -115,13 +115,13 @@ URL pre-filled in the interactive setup prompts — both `<cli> setup` and the f
 
 ```typescript
 const cli = createCli({
-  name: "rrc",
+  name: "mycli",
   // ...
   defaultUrl: "http://localhost:7080",
 });
 ```
 
-This is a prompt default only. It does not participate in the `RRC_URL` → saved-config resolution chain used for non-interactive runs, so a CLI with no configured environment still fails with the usual "Run `rrc setup`" message rather than silently attempting a request. Projects using the shared `apijack` binary can set the same value as `defaultUrl` in `.apijack.json` — see [Project Mode](Project-Mode).
+This is a prompt default only. It does not participate in the `MYCLI_URL` → saved-config resolution chain used for non-interactive runs, so a CLI with no configured environment still fails with the usual "Run `mycli setup`" message rather than silently attempting a request. Projects using the shared `apijack` binary can set the same value as `defaultUrl` in `.apijack.json` — see [Project Mode](Project-Mode).
 
 ## Auth strategies
 
