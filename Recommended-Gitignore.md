@@ -7,6 +7,8 @@ When using [project mode](Project-Mode), some files in `.apijack/` should be com
 ```gitignore
 # Credentials and sessions — never commit
 .apijack/config.json
+.apijack/sessions/
+# Written by releases before per-environment sessions; drop once the file is deleted
 .apijack/session.json
 
 # Generated CLI code — regenerate with `apijack generate`
@@ -26,7 +28,8 @@ When using [project mode](Project-Mode), some files in `.apijack/` should be com
 | `.apijack/commands/` | Yes | Custom CLI commands |
 | `.apijack/dispatchers/` | Yes | Custom dispatchers |
 | `.apijack/config.json` | **No** | Contains credentials |
-| `.apijack/session.json` | **No** | Contains session tokens/cookies |
+| `.apijack/sessions/` | **No** | One session file per environment (tokens/cookies). It also ignores itself via its own `.gitignore` |
+| `.apijack/session.json` | **No** | Written by releases before per-environment sessions; no longer read or written. Delete it |
 | `.apijack/generated/` | **No** | Regenerated from the API spec |
 | `.apijack/**/*.local*` | **No** | Developer-specific overrides |
 
@@ -36,6 +39,8 @@ If you prefer a simpler approach, ignore just the sensitive files:
 
 ```gitignore
 .apijack/config.json
+.apijack/sessions/
+# Written by releases before per-environment sessions; drop once the file is deleted
 .apijack/session.json
 ```
 
