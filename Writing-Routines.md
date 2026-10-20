@@ -220,6 +220,9 @@ petstore routine run full-lifecycle --dry-run
 | `routine run <name>` | Execute a routine |
 | `routine run <name> --set key=value` | Override declared variables |
 | `routine run <name> --dry-run` | Print each step's resolved command without calling the API |
+| `routine run <name> --json` | Emit the `RoutineResult` as JSON to stdout |
+| `routine run <name> -s` / `--quiet` | Print only what the routine's commands print; failures still go to stderr (can't be combined with `--json`) |
+| `--config <env> routine run <name>` | Run against another configured environment without switching (`--config` goes before the command) |
 | `routine validate <name>` | Check YAML structure before running |
 | `routine test <name>` | Run the routine's spec/test file — see [Routine Testing](Routine-Testing) |
 
