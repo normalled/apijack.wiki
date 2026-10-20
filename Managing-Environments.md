@@ -55,6 +55,14 @@ Switched to 'staging'
 
 All subsequent commands use the URL and credentials of the new active environment. If the environment name does not exist, the command prints the available environments and exits with an error.
 
+Each environment keeps its own cached session, so switching back doesn't log you out. `config clear-session [name] [--all]` deletes a cached session when you need a fresh login.
+
+To run a single command against another environment without switching, put `--config <name>` before the command:
+
+```
+$ apijack --config staging pets list
+```
+
 ## Credential security
 
 apijack uses different credential storage behavior depending on whether a URL is classified as local or production.
