@@ -49,6 +49,8 @@ $ <cli> config list
 
 Switch the active environment. All subsequent commands use the URL and credentials of the named environment.
 
+Each environment keeps its own cached session, so switching away and back doesn't log you out. To run one command against another environment without switching, use the global [`--config <name>`](#global-option---config-name).
+
 **Arguments:**
 
 | Argument | Description |
@@ -61,6 +63,34 @@ Switch the active environment. All subsequent commands use the URL and credentia
 
 ```bash
 <cli> config switch staging
+```
+
+---
+
+## config clear-session
+
+**Syntax:** `<cli> config clear-session [name] [--all]`
+
+Delete a cached session so the next command logs in again. With no name it clears the session the next command would use: the environment selected with `--config`; otherwise the `<CLI>_URL` / `_USER` / `_PASS` credentials, if set; otherwise the active environment.
+
+**Arguments:**
+
+| Argument | Description |
+|----------|-------------|
+| `[name]` | Environment whose session to delete. An unknown name exits 1 with the list of configured environments |
+
+**Flags:**
+
+| Flag | Type | Description |
+|------|------|-------------|
+| `--all` | flag | Delete every environment's cached session. Can't be combined with a name |
+
+**Examples:**
+
+```bash
+<cli> config clear-session
+<cli> config clear-session staging
+<cli> config clear-session --all
 ```
 
 ---
@@ -155,7 +185,7 @@ List available routines. Optionally drill into a group by providing a path prefi
 
 **Syntax:** `<cli> routine run <name>`
 
-Execute a routine by name. Steps are run in order; progress is printed to stdout. Exits with code 1 if any step fails.
+Execute a routine by name. Steps are run in order; progress is printed to stdout (unless `--json` or `-s/--quiet` is passed). Exits with code 1 if any step fails.
 
 **Arguments:**
 
@@ -169,6 +199,10 @@ Execute a routine by name. Steps are run in order; progress is printed to stdout
 |------|------|-------------|
 | `--set <pairs...>` | `key=value` | Override routine variables at runtime; repeatable |
 | `--dry-run` | flag | Print resolved commands without executing any API calls |
+| `--json` | flag | Emit the `RoutineResult` as JSON to stdout (silences progress output) |
+| `-s, --quiet` | flag | Print only what the routine's commands print: no banner, step lines or summary. Failures still go to stderr |
+
+`--quiet` and `--json` can't be combined. `--quiet --dry-run` prints only the resolved commands.
 
 **Examples:**
 
@@ -176,6 +210,9 @@ Execute a routine by name. Steps are run in order; progress is printed to stdout
 <cli> routine run create-pet
 <cli> routine run create-pet --set pet_name=Luna --set pet_age=2
 <cli> routine run create-pet --dry-run
+<cli> routine run create-pet --json
+<cli> routine run create-pet -s
+<cli> --config staging routine run create-pet
 ```
 
 ---
@@ -362,6 +399,25 @@ Check npm for the latest version of `@apijack/core` and install it if a newer ve
 ```bash
 <cli> upgrade
 ```
+
+---
+
+## Global option: `--config <name>`
+
+**Syntax:** `<cli> --config <name> <command> [args...]`
+
+Run a single invocation against any environment in `config.json`, without changing the active one.
+
+```bash
+<cli> --config staging pets list
+<cli> --config staging routine run create-pet --set pet_name=Luna   # every step and sub-routine uses staging
+```
+
+- Uses that environment's URL, credentials, auth type, `sessionAuth` / `refreshOn` and its own session file. It wins over `<CLI>_URL` / `_USER` / `_PASS`.
+- It goes before the command; `--config=<name>` works too. A `--config` after the command belongs to that command (e.g. a generated flag for an API field named `config`); a command without one rejects it with a hint to move it.
+- An unknown name fails with the list of configured environments.
+- `<cli> --config <name> mcp` passes the environment on to every CLI call the MCP server makes.
+- Programmatic: `runRoutine(name, { config: '<name>' })`, or `createCli({ environment: '<name>', ... })` (a leading `--config` still wins).
 
 ---
 
