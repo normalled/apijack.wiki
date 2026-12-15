@@ -31,10 +31,12 @@ const cli = createCli({
   auth: new BasicAuthStrategy(),
 });
 
-await cli.run();
+await cli.main();
 ```
 
 Save this as your entry point (e.g. `src/index.ts`), then run `petstore generate` against a live server to produce the generated files. After that the CLI works standalone from the generated output.
+
+End the entry point with `await cli.main()`, not `cli.run()`: `main()` also reports a failed command readably and exits 1 — see [Failed commands](#failed-commands).
 
 ## Configuration options
 
@@ -66,7 +68,9 @@ Default for project-extension commands and dispatchers in `.apijack/commands/` a
 
 **`outputModes?: string[]`**
 
-Custom output format names to expose as CLI flags. When `table` is included, a `--table` flag is registered. When `quiet` is included, a `--quiet` flag is registered. Defaults to `['json', 'table', 'quiet']`.
+Which of the `table` and `quiet` output formats the CLI offers. Listing `table` also registers a `--table` flag, and listing `quiet` a `--quiet` flag; `-o` wins when both are given. `-o json` is always accepted. A format left out is rejected by `-o` like any unknown one.
+
+When `outputModes` is omitted (as on the shared `apijack` binary), `-o table` and `-o quiet` both work, but no `--table` / `--quiet` flags are registered.
 
 **`generatedDir?: string`**
 
@@ -122,6 +126,44 @@ const cli = createCli({
 ```
 
 This is a prompt default only. It does not participate in the `MYCLI_URL` → saved-config resolution chain used for non-interactive runs, so a CLI with no configured environment still fails with the usual "Run `mycli setup`" message rather than silently attempting a request. Projects using the shared `apijack` binary can set the same value as `defaultUrl` in `.apijack.json` — see [Project Mode](Project-Mode).
+
+**`errorHint?: (error: unknown) => string | undefined`**
+
+Advice for an error your CLI recognizes, added to what `cli.main()` prints when a command fails. See [Failed commands](#failed-commands).
+
+**`disableCommands?: ('mcp' | 'plugin')[]`**
+
+Optional built-in commands this CLI doesn't register. A turned-off command is missing from help, and running it is an unknown-command error.
+
+```typescript
+const cli = createCli({
+  name: "mycli",
+  // ...
+  disableCommands: ["mcp"],
+});
+```
+
+- Turning off `mcp` also turns off `plugin`, which registers the MCP server with Claude Code.
+- With `plugin` off, `upgrade` and the startup update prompt no longer re-run `plugin install`.
+- Only `mcp` and `plugin` can be turned off.
+
+Projects on the shared `apijack` binary set `disableCommands` in `.apijack/settings.json` instead — see [Project Mode](Project-Mode#framework-settings--apijacksettingsjson).
+
+**`skillsDir?: string`**
+
+Directory of your CLI's own Claude Code skills (`<name>/SKILL.md`), installed by `<cli> skills install` alongside apijack's built-in `write-routine`. See [Claude Code Skills](Claude-Code-Skills).
+
+**`builtinSkills?: boolean`**
+
+Ship apijack's built-in skills alongside `skillsDir`. Defaults to `true`; set `false` to install only your own.
+
+**`refreshOn?: number[]`**
+
+HTTP statuses that make the generated client refresh the session and retry the request once, for any auth strategy. Takes precedence over `sessionAuth.refreshOn` — see [Session Auth](Session-Auth).
+
+**`environment?: string`**
+
+A `config.json` environment to use instead of the active one. A leading `--config <name>` on the command line still wins — see [Managing Environments](Managing-Environments).
 
 ## Auth strategies
 
@@ -180,7 +222,7 @@ const registerReportCommand: CommandRegistrar = (program, ctx) => {
 
 cli.command("report", registerReportCommand);
 
-await cli.run();
+await cli.main();
 ```
 
 The `CommandRegistrar` type signature is:
@@ -189,7 +231,22 @@ The `CommandRegistrar` type signature is:
 type CommandRegistrar = (program: Command, ctx: CliContext) => void;
 ```
 
-Custom commands are registered after the generated API commands, so they appear alongside them in help output.
+A registrar may be async; it is awaited before the command line is parsed, so a registrar whose promise never settles holds up the CLI.
+
+Custom commands are registered after the generated API commands, so they appear alongside them in help output. A registrar can also add a subcommand to a generated command group.
+
+`cli.command()` takes an optional third argument:
+
+```typescript
+cli.command("sync", registerSyncCommand, { requiresAuth: true, supportsDryRun: true });
+```
+
+- `requiresAuth` — resolve the session before the command's action runs (see [Project Mode](Project-Mode#opt-in-auth-resolution)).
+- `supportsDryRun` — the command handles `--dry-run`, `-o curl` and `-o curl-with-creds`: it checks `ctx.dryRun` and skips its own side effects, and its `ctx.client` requests are printed as previews. Without it, such a run prints a warning on stderr and the command runs anyway — see [Project Mode](Project-Mode#dry-runs--supportsdryrun).
+
+Both cover every command the registrar adds, at any depth.
+
+A command can declare a short `-o` of its own (e.g. `-o, --out <path>`). When it does, that command (and its subcommands) gets `-o`, and apijack's `-o <format>` is set aside for that run: `-o curl` is passed to the command and its requests are sent. `--dry-run` still applies, and an `-o` placed before such a command is rejected.
 
 ## Custom dispatchers
 
@@ -215,13 +272,69 @@ type DispatcherHandler = (
 
 ## Running
 
-`cli.run()` parses `process.argv` via Commander and executes the matched command. It is always the last call in your entry point:
+`cli.main()` parses `process.argv` via Commander and executes the matched command. It is always the last call in your entry point:
 
 ```typescript
-await cli.run();
+await cli.main();
 ```
 
 When invoked with no arguments or with `--help`, it shows a formatted help screen that separates built-in commands from generated API command groups.
+
+`cli.run()` does the same but rejects when the command fails, instead of reporting the error and exiting. Use it from code that handles the error itself, such as a test or a wrapper with its own output; the exported `formatCliError(error, errorHint?)` gives it the same text `main()` would print.
+
+## Failed commands
+
+When a command fails, `cli.main()` prints one readable error on stderr, after anything the command already printed on stdout, and exits 1. There is no stack trace.
+
+A failed API response is a single JSON object, with the response body parsed when it is JSON:
+
+```json
+{
+  "status": 404,
+  "body": {
+    "error": "Pet not found"
+  }
+}
+```
+
+Anything else is `error: <message>` (a failed connection also names the URL):
+
+```
+error: Unable to connect. Is the computer able to access the url? (http://localhost:3459/pets)
+```
+
+Set `APIJACK_DEBUG=1` to skip this and let the runtime print the uncaught error with its stack trace. An empty value, `0` and `false` leave it off.
+
+### Error hints
+
+`errorHint` adds advice for errors your CLI recognizes. It gets the error as thrown, as `unknown`, and returns a string or `undefined`. The string becomes a `hint` field in the JSON object, or a `hint: ...` line after the message. A hint function that throws is ignored.
+
+A failed API response is an `ApiError` (`{ status, body }`); narrow to it with `isApiError()`:
+
+```typescript
+import { createCli, isApiError, BasicAuthStrategy } from "@apijack/core";
+
+const cli = createCli({
+  name: "mycli",
+  // ...
+  errorHint: (error) =>
+    isApiError(error) && error.status === 503
+      ? "The API is down for maintenance; try again in a few minutes."
+      : undefined,
+});
+
+await cli.main();
+```
+
+```json
+{
+  "status": 503,
+  "body": "Service Unavailable",
+  "hint": "The API is down for maintenance; try again in a few minutes."
+}
+```
+
+A thrown fetch `Response` is reported as JSON too, with `status`, `statusText` and `url` in place of the body. Projects on the shared `apijack` binary use `.apijack/error-hint.ts` instead — see [Project Mode](Project-Mode#error-hints--apijackerror-hintts).
 
 ## What's included automatically
 
@@ -237,9 +350,13 @@ Every CLI built with apijack includes these commands without any additional conf
 | `routine run <name>` | Execute a routine |
 | `routine validate <name>` | Validate a routine's YAML structure |
 | `routine test <name>` | Run a routine's spec/test file |
+| `routine dir` | Print the directory routine files are read from |
+| `skills install` / `update` / `status` / `uninstall` | Manage the CLI's Claude Code skills — see [Claude Code Skills](Claude-Code-Skills) |
 | `mcp` | Start a Model Context Protocol server exposing all commands as tools |
-| `plugin install` | Install a plugin |
+| `plugin install` | (deprecated) Register the Claude Code plugin for the MCP server |
 | `upgrade` | Upgrade the CLI to the latest version |
+
+`mcp` and `plugin` can be left out with [`disableCommands`](#optional-fields).
 
 All API commands generated from the OpenAPI spec are also registered automatically once `generate` has been run.
 
@@ -248,4 +365,5 @@ All API commands generated from the OpenAPI spec are also registered automatical
 - [Quickstart](Quickstart) — connect to an API and generate a CLI in under 5 minutes
 - [Writing Routines](Writing-Routines) — build multi-step workflow automations
 - [Command Discovery](Command-Discovery) — use `-o routine-step` to discover command signatures
+- [Claude Code Skills](Claude-Code-Skills) — ship your CLI's own Claude Code skills
 - [Managing Environments](Managing-Environments) — configure dev, staging, and prod environments
