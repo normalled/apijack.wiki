@@ -21,7 +21,7 @@ An expression compares a `$`-reference against another reference or a literal.
 
 Values on the right-hand side are treated as strings; quote them only if they contain spaces or special YAML characters. Equality is stringwise — `1` equals `"1"`.
 
-There is no `&&`, `||`, `>`, `<`, or regex operator in the core expression language. For richer checks, use a [custom resolver](Project-Mode#custom-resolvers) and pair it with `$_contains(...)`-style truthy/falsy returns.
+There is no `&&`, `||`, `>`, `<`, or regex operator in the core expression language. For richer checks, use a [custom resolver](Project-Mode#custom-resolvers--apijackresolversts) and pair it with `$_contains(...)`-style truthy/falsy returns.
 
 ## Conditions
 
