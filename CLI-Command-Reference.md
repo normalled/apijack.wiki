@@ -478,7 +478,7 @@ Show the current plugin configuration as JSON.
 
 **Syntax:** `<cli> mcp`
 
-Start an MCP (Model Context Protocol) server that exposes all CLI commands and routines as tools for AI agents. Requires `@modelcontextprotocol/sdk` to be installed. See [MCP Server Integration](MCP-Server-Integration).
+Start an MCP (Model Context Protocol) server that exposes all CLI commands and routines as tools for AI agents. See [MCP Server Integration](MCP-Server-Integration).
 
 A CLI can leave out `mcp` (and with it `plugin`) through `disableCommands` — see [Building a CLI](Building-a-CLI#optional-fields) or [Project Mode](Project-Mode#framework-settings--apijacksettingsjson).
 
