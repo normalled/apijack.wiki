@@ -27,6 +27,9 @@ When using [project mode](Project-Mode), some files in `.apijack/` should be com
 | `.apijack/auth.ts` | Yes | Custom auth strategy |
 | `.apijack/commands/` | Yes | Custom CLI commands |
 | `.apijack/dispatchers/` | Yes | Custom dispatchers |
+| `.apijack/error-hint.ts` | Yes | Advice for errors the project recognizes |
+| `.apijack/skills/` | Yes | The project's Claude Code skills, installed by `skills install` |
+| `.apijack/settings.json` | Yes | Framework settings (e.g. `disableCommands`) |
 | `.apijack/config.json` | **No** | Contains credentials |
 | `.apijack/sessions/` | **No** | One session file per environment (tokens/cookies). It also ignores itself via its own `.gitignore` |
 | `.apijack/session.json` | **No** | Written by releases before per-environment sessions; no longer read or written. Delete it |
