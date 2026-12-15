@@ -57,7 +57,11 @@ export function registerGeneratedCommands(
 ): void { ... }
 ```
 
-Options are derived from query parameters and request body properties. Required body fields use `.requiredOption()`, optional fields use `.option()`.
+Options are derived from query parameters and request body properties. Required query parameters and body fields use `.requiredOption()`, optional ones use `.option()`. A command missing a required option is rejected before any request is made, including under `--dry-run`, `-o curl` and `-o routine-step`.
+
+Each command passes its result to `onResult` and awaits it, so the process doesn't exit before large output has been written to a pipe. Code generated before v1.19.0 doesn't wait; run `generate` again after upgrading.
+
+A parameter whose flag matches one of the CLI's own options (`--quiet`, `--table`, `--dry-run`, …) can't be set as `--name <value>`: the program claims that flag. `generate` prints a warning for each one, naming the command. When the program's option is a switch, `--name=<value>` still reaches the command; a routine can always set the parameter, since routines call the client directly.
 
 ### `command-map.ts`
 
@@ -65,13 +69,13 @@ A lookup table mapping command paths to their metadata. Used by the routine engi
 
 ```typescript
 export const commandMap: Record<string, CommandMapping> = {
-  "pets list": { operationId: "listPets", pathParams: [], queryParams: ["species", "status"], hasBody: false },
-  "pets create": { operationId: "createPet", pathParams: [], queryParams: [], hasBody: true, bodyFields: [...] },
+  "pets list": { operationId: "listPets", pathParams: [], queryParams: ["species", "status"], queryFields: [{ name: "species", type: "string", required: false, enum: ["dog", "cat", "bird", "fish", "rabbit"] }, ...], hasBody: false },
+  "pets create": { operationId: "createPet", pathParams: [], queryParams: [], hasBody: true, bodyFields: [{ name: "name", type: "string", required: true }, ...] },
   "pets get": { operationId: "getPet", pathParams: ["id"], queryParams: [], hasBody: false },
 };
 ```
 
-`CommandMapping` includes `operationId`, `pathParams`, `queryParams`, `hasBody`, optional `bodyFields`, and optional `description`.
+`CommandMapping` includes `operationId`, `pathParams`, `queryParams`, `hasBody`, optional `queryFields` and `bodyFields`, and optional `description`. Each entry in `queryFields` / `bodyFields` gives the parameter's `name`, its `type` (arrays typed by their items, e.g. `string[]`), whether it is `required`, and its `enum` values when it has any — including through `$ref`s and nullable wrappers such as FastAPI's `anyOf: [{ $ref: "#/components/schemas/Status" }, { type: "null" }]`. The MCP `describe_command` tool returns this entry as-is.
 
 ## Tag normalization
 
