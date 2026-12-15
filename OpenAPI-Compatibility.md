@@ -46,7 +46,7 @@ apijack targets **OpenAPI 3.0.x** and **OpenAPI 3.1.x**. Both versions are parse
 | `minItems` / `maxItems` / `uniqueItems` | :white_check_mark: | Preserved in JSDoc |
 | `multipleOf` | :white_check_mark: | Preserved in JSDoc |
 | `minProperties` / `maxProperties` | :white_check_mark: | Preserved in JSDoc |
-| `required` fields | :white_check_mark: | Required body props become `.requiredOption()` in Commander; optional props become `.option()` |
+| `required` fields | :white_check_mark: | Required body props and required query parameters become `.requiredOption()` in Commander (a command missing one is rejected before any request); optional ones become `.option()` |
 | `example` values | :white_check_mark: | Preserved in JSDoc (`@example`) |
 | `description` | :white_check_mark: | Used in JSDoc for types and in Commander command/option descriptions |
 | `title` | :large_orange_diamond: | Parsed and stored; not currently emitted in output |
@@ -56,7 +56,7 @@ apijack targets **OpenAPI 3.0.x** and **OpenAPI 3.1.x**. Both versions are parse
 | Feature | Status | Notes |
 |---|---|---|
 | Path parameters | :white_check_mark: | Typed positional arguments in the generated client method; positional `<arg>` in the Commander command |
-| Query parameters | :white_check_mark: | Typed optional `params` object in the generated client; `--flag` options in Commander |
+| Query parameters | :white_check_mark: | Typed optional `params` object in the generated client; `--flag` options in Commander. A query parameter marked `required: true` is a required flag. Each parameter's type, requiredness and `enum` values are recorded in the command map for `describe_command` |
 | Path-level parameters | :white_check_mark: | Parameters defined at the path object level (not inside an operation) are merged with operation parameters; operation-level params override by name+in |
 | Parameter `style` and `explode` | :large_orange_diamond: | Parsed and forwarded in JSDoc; not applied to serialization — query params are always serialized as simple strings via `URLSearchParams` |
 | Header parameters | :x: | Parsed (`in: 'header'` is in the type definition) but not wired up to the generated client or CLI flags |
