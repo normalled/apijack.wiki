@@ -21,7 +21,7 @@ const cli = createCli({
   auth: new BasicAuthStrategy(),
 });
 
-await cli.run();
+await cli.main();
 ```
 
 `setup` prompts for a username and password. Those values are stored and replayed on every request via the `Authorization` header.
@@ -66,7 +66,7 @@ const cli = createCli({
   }),
 });
 
-await cli.run();
+await cli.main();
 ```
 
 `BearerTokenStrategy` also implements `refresh`, which simply calls `getToken` again and returns a fresh session. This is invoked automatically when `expiresAt` has passed.
@@ -99,7 +99,7 @@ const cli = createCli({
   auth: new ApiKeyStrategy("X-API-Key", process.env.MY_API_KEY!),
 });
 
-await cli.run();
+await cli.main();
 ```
 
 ---
@@ -226,7 +226,7 @@ const cli = createCli({
   auth: new SessionAuthStrategy(),
 });
 
-await cli.run();
+await cli.main();
 ```
 
 Key points in this example:
