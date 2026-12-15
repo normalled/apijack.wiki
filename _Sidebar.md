@@ -23,6 +23,7 @@
 - [Session Auth](Session-Auth)
 - [Project Mode](Project-Mode)
 - [MCP Server Integration](MCP-Server-Integration)
+- [Claude Code Skills](Claude-Code-Skills)
 - [Code Generation Internals](Code-Generation-Internals)
 
 **Reference**
