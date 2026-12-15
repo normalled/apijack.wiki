@@ -97,7 +97,7 @@ const cli = createCli({
   },
 });
 
-await cli.run();
+await cli.main();
 ```
 
 When `sessionAuth` is present, `createCli()` automatically wraps the `auth` strategy in a `SessionAuthStrategy`. You do not construct `SessionAuthStrategy` yourself.
