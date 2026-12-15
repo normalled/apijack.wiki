@@ -1,6 +1,6 @@
 # Writing Routines
 
-Routines are YAML-based workflow definitions that chain CLI commands with variables, conditions, loops, assertions, and sub-routines. They live in `~/.<cli>/routines/` (or `.apijack/routines/` in [project mode](Project-Mode)).
+Routines are YAML-based workflow definitions that chain CLI commands with variables, conditions, loops, assertions, and sub-routines. They live in `~/.<cli>/routines/` (or `.apijack/routines/` in [project mode](Project-Mode)); `<cli> routine dir` prints the directory in use.
 
 Use routines to automate repetitive API workflows, set up test data, run integration tests, and build multi-step operations out of simple CLI commands.
 
@@ -31,10 +31,10 @@ Each step has a `name` (required) and a `command` that maps to a CLI command pat
 
 ## Discovering commands
 
-Use `-o routine-step` on any CLI command to get a copy-pasteable step definition:
+Put `-o routine-step` before any CLI command to get a copy-pasteable step definition:
 
 ```bash
-petstore pets create-pet --name Buddy --species dog --age 3 -o routine-step
+petstore -o routine-step pets create-pet --name Buddy --species dog --age 3
 ```
 
 Outputs:
@@ -49,7 +49,7 @@ Outputs:
     # --status: "" # optional -- Pet status
 ```
 
-This is the fastest way to build routines. See [Command Discovery](Command-Discovery) for more.
+This is the fastest way to build routines. Give the command's required parameters, or it is rejected before a template is printed. See [Command Discovery](Command-Discovery) for more, including why `-o` goes first.
 
 ## Running a step
 
@@ -217,6 +217,7 @@ petstore routine run full-lifecycle --dry-run
 |---------|-------------|
 | `routine list` | Show available routines |
 | `routine list --tree` | Show the full tree (useful when sub-routines compose) |
+| `routine dir` | Print the directory routine files are read from |
 | `routine run <name>` | Execute a routine |
 | `routine run <name> --set key=value` | Override declared variables |
 | `routine run <name> --dry-run` | Print each step's resolved command without calling the API |
