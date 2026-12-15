@@ -33,6 +33,8 @@ After saving, apijack verifies the credentials by making a request to the API. I
 
 The new environment is immediately set as active.
 
+In an interactive terminal where Claude Code is installed, `setup` then offers to install the CLI's [Claude Code skills](Claude-Code-Skills), unless they're installed already or you've declined before.
+
 ## Listing environments
 
 ```
