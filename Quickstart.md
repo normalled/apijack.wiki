@@ -47,6 +47,8 @@ Generated 11 commands across 2 groups.
 
 apijack fetches the OpenAPI spec, generates typed commands, and saves everything to `~/.apijack/`. You're ready to use the CLI immediately.
 
+If you use Claude Code, `setup` then offers to install apijack's Claude Code skills, so Claude can set up APIs and write routines with the CLI. You can also run `apijack skills install` any time — see [Claude Code Skills](Claude-Code-Skills).
+
 ## 4. Explore commands
 
 List all pets:
@@ -93,6 +95,18 @@ $ apijack pets get 1
   "age": 3,
   "status": "adopted",
   "ownerId": 1
+}
+```
+
+A failed request prints the API's error as JSON on stderr and exits 1:
+
+```shell
+$ apijack pets get 999
+{
+  "status": 404,
+  "body": {
+    "error": "Pet not found"
+  }
 }
 ```
 
