@@ -144,7 +144,7 @@ const cli = createCli({
   allowedCidrs: ["10.0.0.0/8", "192.168.0.0/16"],
 });
 
-await cli.run();
+await cli.main();
 ```
 
 ### Configuring in `.apijack.json` (project mode)
